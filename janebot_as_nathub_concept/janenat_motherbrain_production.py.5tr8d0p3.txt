@@ -1,0 +1,39 @@
+==================================================
+5TR8D0P3 DOCUMENTATION FILE
+SOURCE FILE: janenat_motherbrain_production.py
+FULL PATH: /storage/ED7B-AD5A/root_2026/YOU-ARE-HERE/Unfinished-Projects/nat/janebot_as_nathub_concept/janenat_motherbrain_production.py
+==================================================
+
+[INTENT AND PURPOSE (THE FEET)]
+--- 1. AGENT TOOL DEFINITIONS (The Real-World Action Interface) ---
+
+[FUNCTIONAL BREAKDOWN]
+
+--- def pitch_deck_generator(target: str) -> str:
+"""
+
+--- def send_live_email(recipient_email: str, pitch_content: str, target: str) -> str:
+"""
+
+--- class JaneNatHub:
+"""
+
+--- def __init__(self, tools: Dict[str, Callable], avatar_name="JaneNat Hub"):
+Map Nat Command patterns to the correct tool function
+self.command_map = {
+r'.*pitch to (.*)': self.handle_pitch_command,
+r'.*optimize|.*bitch work.*': self.handle_optimize_command,
+Add other commands here (e.g., 'generate art for X')
+}
+
+def handle_pitch_command(self, command: str) -> str:
+"""Workflow: Pitch Generation -> Live Email Tool"""
+
+--- def handle_pitch_command(self, command: str) -> str:
+"""Workflow: Pitch Generation -> Live Email Tool"""
+
+--- def handle_optimize_command(self, command: str) -> str:
+"""Simulated workflow for Agent 4/6 - Placeholder for GitHub Actions API call"""
+
+--- def parse_nat_command(self, command: str) -> str:
+"""The core NatHub logic: Intake and routing."""

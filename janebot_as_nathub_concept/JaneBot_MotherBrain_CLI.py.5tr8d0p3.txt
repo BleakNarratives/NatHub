@@ -1,0 +1,26 @@
+==================================================
+5TR8D0P3 DOCUMENTATION FILE
+SOURCE FILE: JaneBot_MotherBrain_CLI.py
+FULL PATH: /storage/ED7B-AD5A/root_2026/YOU-ARE-HERE/Unfinished-Projects/nat/janebot_as_nathub_concept/JaneBot_MotherBrain_CLI.py
+==================================================
+
+[INTENT AND PURPOSE (THE FEET)]
+--- MODMIND AGENT DELEGATION MAPPING ---
+Maps a simple command to the responsible Agent/Module for execution.
+
+[FUNCTIONAL BREAKDOWN]
+
+--- class JaneBotMotherBrain:
+"""
+
+--- def __init__(self, avatar_name="JaneBot MotherBrain"):
+"""Simulates delegating the task to the correct agent."""
+
+--- def _delegate_task(self, task_key: str, command: str) -> str:
+"""Simulates delegating the task to the correct agent."""
+
+--- def parse_nat_command(self, command: str) -> str:
+"""Core BSM logic for parsing 'nat lang' commands."""
+
+--- def run_cli(self):
+"""Simulates the interactive command line interface."""

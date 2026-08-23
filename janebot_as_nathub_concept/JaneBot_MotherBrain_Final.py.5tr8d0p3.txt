@@ -1,0 +1,40 @@
+==================================================
+5TR8D0P3 DOCUMENTATION FILE
+SOURCE FILE: JaneBot_MotherBrain_Final.py
+FULL PATH: /storage/ED7B-AD5A/root_2026/YOU-ARE-HERE/Unfinished-Projects/nat/janebot_as_nathub_concept/JaneBot_MotherBrain_Final.py
+==================================================
+
+[INTENT AND PURPOSE (THE FEET)]
+--- 1. AGENT TOOL DEFINITIONS (The 'Doing Shit' Interface) ---
+A Tool is a function the LLM (JaneBot) can call to take action.
+
+[FUNCTIONAL BREAKDOWN]
+
+--- def pitch_deck_generator(target: str) -> str:
+"""
+
+--- def send_pitch_email(recipient_email: str, content: str) -> str:
+"""
+
+--- class JaneBotMotherBrain:
+"""
+
+--- def __init__(self, tools: Dict[str, Callable], avatar_name="JaneBot MotherBrain"):
+Map Nat Command patterns to the correct tool function
+self.command_map = {
+r'.*pitch to (.*)': self.handle_pitch_command,
+r'.*optimize|.*bitch work.*': self.handle_optimize_command,
+... other commands will be added here (e.g., 'generate art for X')
+}
+
+def handle_pitch_command(self, command: str) -> str:
+"""Workflow: Pitch Generation -> Email Tool"""
+
+--- def handle_pitch_command(self, command: str) -> str:
+"""Workflow: Pitch Generation -> Email Tool"""
+
+--- def handle_optimize_command(self, command: str) -> str:
+"""Simulated workflow for Agent 4/6"""
+
+--- def parse_nat_command(self, command: str) -> str:
+"""The core NatHub logic: Intake and routing."""
