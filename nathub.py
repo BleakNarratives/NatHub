@@ -57,7 +57,7 @@ OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", "")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "qwen/qwen3-8b")
 GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "qwen/qwen3.6-27b"  # verified accessible on this key (2026-08-23)
 OLLAMA_URL   = "http://127.0.0.1:11434/api/generate"
 OLLAMA_MODEL = "dolphin-phi:2.7b"
 
@@ -154,6 +154,23 @@ def _groq_key():
     return os.getenv("GROQ_API_KEY", "") or _vault_key("GROQ")
 
 
+def _strip_think(text: str) -> str:
+    """Remove reasoning-model <think> blocks from output (qwen3.6 emits them).
+
+    Handles complete blocks and unterminated ones (truncated at max_tokens
+    with an opening tag but no closing tag), and collapses whitespace left
+    by the removed block without gluing words together."""
+    import re as _re
+    if not text:
+        return text
+    cleaned = _re.sub(r"<think>.*?</think>", "", text, flags=_re.DOTALL)
+    cleaned = _re.sub(r"[ \t]+", " ", cleaned)
+    cleaned = _re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    if "<think>" in cleaned and "</think>" not in cleaned:
+        cleaned = cleaned.split("<think>", 1)[0].strip()
+    return cleaned
+
+
 def query_openrouter(prompt):
     key = _openrouter_key()
     if not key:
@@ -176,7 +193,7 @@ def query_openrouter(prompt):
         text = data["choices"][0]["message"]["content"]
         _state["active_model"] = f"openrouter/{OPENROUTER_MODEL}"
         _state["outputs"] += 1
-        return text
+        return _strip_think(text)
     except Exception as e:
         log_event("warn", f"[OPENROUTER] Failed: {e}")
         return None
@@ -221,7 +238,7 @@ def query_groq(prompt):
         text = data["choices"][0]["message"]["content"]
         _state["active_model"] = f"groq/{GROQ_MODEL}"
         _state["outputs"] += 1
-        return text
+        return _strip_think(text)
     except Exception as e:
         log_event("warn", f"[GROQ] Failed: {e}")
         return None
@@ -414,6 +431,45 @@ def status():
 # ENGINE ROOM BUS COMMANDS
 # ─────────────────────────────────────────────────────────────────────────────
 
+JANE_TYPES = ("conversation", "jane_intent", "jane_request", "jane_command", "jane_prompt")
+
+
+def _extract_prompt(payload: dict) -> str:
+    """Pull the free-text prompt from a bus payload, any shape."""
+    for key in ("prompt", "text", "command", "content", "message", "intent"):
+        val = payload.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    if isinstance(payload, str) and payload.strip():
+        return payload.strip()
+    return ""
+
+
+def handle_bus_message(msg: dict) -> None:
+    """Process a single incoming bus message.
+
+    Jane-type messages (conversation / jane_*) get routed through Jane's
+    model layer: prompt → nathub.query() → reply sent back to the sender
+    on the bus as a jane_reply. Everything else is logged and surfaced.
+    """
+    mtype = msg.get("type", "")
+    sender = msg.get("sender", "unknown")
+    payload = msg.get("payload", {})
+
+    if mtype in JANE_TYPES and BUS_AVAILABLE:
+        prompt = _extract_prompt(payload)
+        if prompt:
+            log_event("info", f"[JANE] Bus intent from {sender}: {prompt[:80]}")
+            reply = query(prompt) or "[jane] Model chain unavailable."
+            BUS.send(sender, {"reply": reply, "to": "jane"}, message_type="jane_reply")
+            log_event("ok", f"[JANE] Reply sent → {sender}")
+            print(f"{CG}[Jane]{R} ← {sender}: {prompt[:60]}…")
+            print(f"{CG}[Jane]{R} → reply: {reply[:120]}")
+            return
+
+    print(f"{CG}[Bus]{R} {mtype} from {B}{sender}{R}: {json.dumps(payload)[:120]}")
+
+
 def bus_cmd(parts):
     """Handle `bus` REPL command: status | send | receive | route."""
     if not BUS_AVAILABLE:
@@ -451,7 +507,7 @@ def bus_cmd(parts):
             print(f"{DIM}[Bus] Inbox empty.{R}")
             return
         for msg in msgs:
-            print(f"{CG}[Bus]{R} {msg['type']} from {B}{msg['sender']}{R}: {json.dumps(msg['payload'])}")
+            handle_bus_message(msg)
             BUS.acknowledge(msg["id"])
         log_event("ok", f"[BUS] Drained {len(msgs)} message(s).")
 
@@ -586,7 +642,7 @@ def main():
             if pending:
                 print(f"{CY}[Bus]{R} {len(pending)} pending message(s) in inbox:")
                 for msg in pending:
-                    print(f"  {CG}[{msg['type']} from {msg['sender']}]{R} {json.dumps(msg['payload'])[:120]}")
+                    handle_bus_message(msg)
                     BUS.acknowledge(msg["id"])
         except Exception as bus_boot_err:
             log_event("warn", f"[BUS] Boot inbox check failed: {bus_boot_err}")
