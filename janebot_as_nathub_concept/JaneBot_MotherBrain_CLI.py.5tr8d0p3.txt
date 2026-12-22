@@ -1,7 +1,7 @@
 ==================================================
 5TR8D0P3 DOCUMENTATION FILE
 SOURCE FILE: JaneBot_MotherBrain_CLI.py
-FULL PATH: /storage/ED7B-AD5A/root_2026/YOU-ARE-HERE/Unfinished-Projects/nat/janebot_as_nathub_concept/JaneBot_MotherBrain_CLI.py
+FULL PATH: /sdcard/root_2026/YOU-ARE-HERE/Unfinished-Projects/nat/janebot_as_nathub_concept/JaneBot_MotherBrain_CLI.py
 ==================================================
 
 [INTENT AND PURPOSE (THE FEET)]
